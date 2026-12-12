@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101114">
+    <meta name="description" content="GrokCast Studio is a project for creating expressive Grok-style bots.">
+    <title>GrokCast Studio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101114;
+        color: #f5f5f6;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background: radial-gradient(ellipse at 50% 0%, #272238 0, #101114 58%);
+      }
+
+      main { width: min(100%, 760px); }
+
+      .eyebrow {
+        color: #b6a4ff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 18px 0 16px;
+        font-size: clamp(2.8rem, 9vw, 5.5rem);
+        line-height: 0.98;
+        letter-spacing: -0.065em;
+      }
+
+      .intro {
+        max-width: 580px;
+        color: #b8b8c2;
+        font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+        line-height: 1.7;
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+        margin: 36px 0;
+      }
+
+      .feature {
+        padding: 20px;
+        border: 1px solid #ffffff18;
+        border-radius: 16px;
+        background: #ffffff08;
+      }
+
+      .feature h2 { margin: 0 0 8px; font-size: 1rem; }
+      .feature p { margin: 0; color: #a6a6b0; font-size: 0.92rem; line-height: 1.6; }
+
+      .source-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: #c4b5fd;
+        color: #17131f;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      .source-link:hover { background: #d7ceff; transform: translateY(-1px); }
+      .source-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+      footer { margin-top: 40px; color: #777783; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">A creative bot project</p>
+      <h1>GrokCast Studio</h1>
+      <p class="intro">A project for creating expressive Grok-style bots, bringing together avatar shapes, character states, animation, and voice experiments.</p>
+
+      <section class="features" aria-label="Project components">
+        <article class="feature">
+          <h2>Expressive avatars</h2>
+          <p>Explore character shapes and reactive expressions for your bot.</p>
+        </article>
+        <article class="feature">
+          <h2>Animated states</h2>
+          <p>Give a bot a little personality as it listens, works, and responds.</p>
+        </article>
+        <article class="feature">
+          <h2>Voice experiments</h2>
+          <p>Build out voice components alongside the visual experience.</p>
+        </article>
+      </section>
+
+      <a class="source-link" href="https://github.com/lalosslazsulin-hub/GrokCast-Studio">Explore the source on GitHub</a>
+      <footer>GrokCast Studio · Open source project</footer>
+    </main>
+  </body>
+</html>

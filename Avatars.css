@@ -1,0 +1,14 @@
+<section class="gb-section">
+  <label class="gb-label">Export & Share Avatar</label>
+  <div class="gb-export-grid">
+    <button id="gb-dl-json" class="gb-chip">Download JSON</button>
+    <button id="gb-cp-json" class="gb-chip">Copy JSON</button>
+
+    <button id="gb-dl-svg" class="gb-chip">Download SVG</button>
+    <button id="gb-cp-svg" class="gb-chip">Copy SVG</button>
+
+    <button id="gb-dl-png" class="gb-chip">Download PNG</button>
+    <button id="gb-cp-png" class="gb-chip">Copy PNG</button>
+  </div>
+  <span id="gb-export-toast" class="gb-export-toast"></span>
+</section>

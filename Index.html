@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GrokCast Studio — Customize Grok Bot 1.0 avatars with adaptive colors, animations, voices, and multiscreen video call previews." />
+  <title>GrokCast Studio — Grok Bot Avatar &amp; Multiscreen Call Customizer</title>
+  <style>
+    :root {
+      --bg-app: #0d0f12;
+      --bg-sidebar: #14171d;
+      --bg-card: #1b1f27;
+      --border: #262b36;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .gc-studio {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .gc-studio { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar */
+    .gc-sidebar {
+      padding: 20px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .gc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gc-header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .gc-hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gc-hero-meta {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gc-badge {
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .gc-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gc-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .gc-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .gc-color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gc-custom-color {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .gc-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f1217;
+      color: var(--text-main);
+      font-size: 13px;
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .gc-chip, .gc-btn-secondary, .gc-pill-btn, .gc-tab {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #d1d5db;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .gc-chip:hover, .gc-btn-secondary:hover, .gc-pill-btn:hover, .gc-tab:hover {
+      border-color: #4b5563;
+      color: #ffffff;
+    }
+
+    .gc-chip.active, .gc-tab.active, .gc-pill-btn.active {
+      background: #ffffff;
+      color: #111111;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .gc-pill-btn.danger {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+
+    .gc-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .gc-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+    }
+
+    .gc-voice-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .gc-toast {
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    /* Call Workspace */
+    .gc-workspace {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .gc-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gc-topbar h2 { font-size: 18px; }
+    .gc-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .gc-tabs { display: flex; gap: 8px; }
+
+    .gc-stage.layout-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .gc-stage.layout-spotlight {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+
+    .gc-video-tile.spotlight-main { grid-row: span 3; }
+
+    .gc-stage.layout-pip {
+      flex: 1;
+      position: relative;
+      display: flex;
+    }
+
+    .gc-shared-screen {
+      flex: 1;
+      background: #14171e;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gc-screen-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .gc-dot { width: 10px; height: 10px; border-radius: 50%; background: #374151; }
+
+    .gc-shared-screen pre {
+      background: #0d0f12;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .gc-pip-strip {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .gc-pip-strip .gc-video-tile {
+      width: 155px;
+      height: 125px;
+      min-height: 125px;
+    }
+
+    .gc-video-tile {
+      position: relative;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gc-video-tile.speaking {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .gc-tile-footer {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(13, 15, 18, 0.76);
+      backdrop-filter: blur(6px);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .gc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const SHAPES = {
+      squircle:  { label: 'Squircle',  path: 'M 50,8 C 78,8 92,22 92,50 C 92,78 78,92 50,92 C 22,92 8,78 8,50 C 8,22 22,8 50,8 Z' },
+      circle:    { label: 'Circle',    path: 'M 50,10 C 72.1,10 90,27.9 90,50 C 90,72.1 72.1,90 50,90 C 27.9,90 10,72.1 10,50 C 10,27.9 27.9,10 50,10 Z' },
+      hexagon:   { label: 'Hexagon',   path: 'M 50,7 C 56,7 84,22 87,28 C 90,34 90,66 87,72 C 84,78 56,93 50,93 C 44,93 16,78 13,72 C 10,66 10,34 13,28 C 16,22 44,7 50,7 Z' },
+      drop:      { label: 'Teardrop',  path: 'M 50,6 C 65,6 90,34 90,58 C 90,80 72,93 50,93 C 28,93 10,80 10,58 C 10,34 35,6 50,6 Z' },
+      cloud:     { label: 'Cloud',     path: 'M 32,20 C 42,10 58,10 68,20 C 82,20 92,30 92,44 C 95,58 86,74 72,78 C 62,88 38,88 28,78 C 14,74 5,58 8,44 C 8,30 18,20 32,20 Z' },
+      capsule:   { label: 'Capsule',   path: 'M 50,6 C 72,6 84,20 84,42 L 84,58 C 84,80 72,94 50,94 C 28,94 16,80 16,58 L 16,42 C 16,20 28,6 50,6 Z' },
+      starburst: { label: 'Starburst', path: 'M 50,6 C 58,6 63,16 71,19 C 79,22 88,18 92,26 C 96,34 89,42 89,50 C 89,58 96,66 92,74 C 88,82 79,78 71,81 C 63,84 58,94 50,94 C 42,94 37,84 29,81 C 21,78 12,82 8,74 C 4,66 11,58 11,50 C 11,42 4,34 8,26 C 12,18 21,22 29,19 C 37,16 42,6 50,6 Z' },
+      pumpkin:   { label: 'Pumpkin',   path: 'M 50,14 C 58,10 72,12 80,22 C 92,32 94,64 82,78 C 72,88 58,88 50,84 C 42,88 28,88 18,78 C 6,64 8,32 20,22 C 28,12 42,10 50,14 Z' },
+    };
+
+    const COLORS = [
+      { name: 'Obsidian', hex: '#111111' },
+      { name: 'Graphite', hex: '#2B2F36' },
+      { name: 'Cobalt',   hex: '#2563EB' },
+      { name: 'Violet',   hex: '#7C3AED' },
+      { name: 'Magenta',  hex: '#DB2777' },
+      { name: 'Crimson',  hex: '#DC2626' },
+      { name: 'Amber',    hex: '#D97706' },
+      { name: 'Emerald',  hex: '#059669' },
+      { name: 'Teal',     hex: '#0D9488' },
+      { name: 'Ice Mint', hex: '#6EE7B7' },
+    ];
+
+    const ANIMATIONS = [
+      { id: 'idle',      label: 'Idle Float' },
+      { id: 'listening', label: 'Listening Pulse' },
+      { id: 'working',   label: 'Working Scan' },
+      { id: 'speaking',  label: 'Speaking Bounce' },
+      { id: 'happy',     label: 'Happy Hop' },
+      { id: 'curious',   label: 'Curious Tilt' },
+    ];
+
+    function getLuminance(hex) {
+      const clean = hex.replace('#', '').padEnd(6, '0');
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function generateBotFromSeed(seed, customName) {
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) {
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const shapeKeys = Object.keys(SHAPES);
+      return {
+        id: seed,
+        name: customName || `Grok-${Math.abs(h % 9000) + 1000}`,
+        shape: shapeKeys[Math.abs(h) % shapeKeys.length],
+  }, 2400 + Math.random() * 3000);
+};
+blink();
+const tick = (now) => {
+const t = (now - this.startTime) / 1000;
+const anim = this.config.animation;
+let transform = translate(0, ${Math.sin(t * 2.2) * 1.8});
+if (anim === 'working') {
+const by = Math.abs(Math.sin(t * 6)) * -4.5;
+transform = translate(50, ${50 + by}) rotate(${Math.sin(t * 6) * 4}) translate(-50, -50);
+this.gaze = { x: Math.sin(t * 4.2) * 5.5, y: Math.cos(t * 2.8) * 2.5 - 1.5 };
+} else if (anim === 'speaking') {
+const p = 1 + Math.abs(Math.sin(t * 9)) * 0.06;
+transform = translate(50, 50) scale(${p}, ${1 + Math.sin(t * 18) * 0.04}) translate(-50, -50);
+} else if (anim === 'listening') {
+transform = translate(50, 50) scale(${1 + Math.sin(t * 4) * 0.035}) translate(-50, -50);
+} else if (anim === 'happy') {
+transform = translate(50, ${50 + Math.abs(Math.sin(t * 5.5)) * -4}) translate(-50, -50);
+} else if (anim === 'curious') {
+transform = translate(50, 50) rotate(${-7 + Math.sin(t * 2.5) * 2}) translate(-50, -50);
+}
+this.bodyGroup.setAttribute('transform', transform);
+this.eyesGroup.setAttribute('transform', translate(${this.gaze.x}, ${this.gaze.y}));
+if (anim === 'happy' && !this.isBlinking) {
+this.leftEye.setAttribute('display', 'none');
+this.rightEye.setAttribute('display', 'none');
+this.happyEyes.setAttribute('display', 'inline');
+} else {
+this.leftEye.setAttribute('display', 'inline');
+this.rightEye.setAttribute('display', 'inline');
+this.happyEyes.setAttribute('display', 'none');
+const rx = this.isBlinking ? 6.5 : 6.2;
+const ry = this.isBlinking ? 0.9 : anim === 'speaking' ? 7.5 + Math.abs(Math.sin(t * 14)) * 2.2 : 8.2;
+const lS = anim === 'curious' ? 1.16 : 1;
+const rS = anim === 'curious' ? 0.84 : 1;
+this.leftEye.setAttribute('x', 36.5 - rx * lS);
+this.leftEye.setAttribute('y', 48 - ry * lS);
+this.leftEye.setAttribute('width', rx * 2 * lS);
+this.leftEye.setAttribute('height', ry * 2 * lS);
+this.leftEye.setAttribute('rx', rx * lS);
+this.rightEye.setAttribute('x', 63.5 - rx * rS);
+this.rightEye.setAttribute('y', 48 - ry * rS);
+this.rightEye.setAttribute('width', rx * 2 * rS);
+this.rightEye.setAttribute('height', ry * 2 * rS);
+this.rightEye.setAttribute('rx', rx * rS);
+}
+this.raf = requestAnimationFrame(tick);
+};
+this.raf = requestAnimationFrame(tick);
+}
+destroy() {
+cancelAnimationFrame(this.raf);
+clearTimeout(this.blinkTimer);
+window.removeEventListener('pointermove', this.onMove);
+}
+}
+// Main GrokCast Studio App
+const state = {
+layout: 'grid',
+activeBot: {
+id: 'primary-bot',
+name: 'My Grok Bot',
+shape: 'squircle',
+color: '#2563EB',
+animation: 'speaking',
+isMuted: false,
+isActiveSpeaker: true,
+},
+participants: [],
+};
+state.participants = [
+state.activeBot,
+{ ...generateBotFromSeed('agent-alpha', 'Code Reviewer Bot'), animation: 'listening' },
+{ ...generateBotFromSeed('agent-beta', 'Design Motion Bot'), shape: 'cloud', color: '#7C3AED', animation: 'working' },
+{ ...generateBotFromSeed('agent-gamma', 'Research Synth Bot'), shape: 'starburst', color: '#059669', animation: 'curious', isMuted: true },
+];
+const app = document.getElementById('app');
+app.innerHTML = `
+
+
+
+GrokCast Studio
+Randomize
+Silhouette Shape
+
+Adaptive Bot Color
+
+    
